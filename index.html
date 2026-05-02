@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foto-concurs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #ccc;
+        }
+        .photos-grid {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        .photo-card {
+            flex: 1;
+            min-width: 200px;
+            max-width: 350px;
+            cursor: pointer;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 3px solid transparent;
+            background: #0f0f23;
+        }
+        .photo-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            border-color: #feca57;
+        }
+        .photo-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+        .photo-label {
+            padding: 12px;
+            font-weight: bold;
+            font-size: 1em;
+            background: rgba(0,0,0,0.7);
+            letter-spacing: 1px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 16px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 8px 20px rgba(238, 90, 36, 0.4);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(238, 90, 36, 0.6);
+        }
+        .btn.accept {
+            background: linear-gradient(45deg, #0abde3, #0984e3);
+            box-shadow: 0 8px 20px rgba(9, 132, 227, 0.4);
+        }
+        .btn.accept:hover {
+            box-shadow: 0 12px 30px rgba(9, 132, 227, 0.6);
+        }
+        .winner-display {
+            margin: 25px 0;
+        }
+        .winner-display img {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 4px solid #feca57;
+            box-shadow: 0 0 40px rgba(254, 202, 87, 0.5);
+        }
+        .final-text {
+            font-size: 1.3em;
+            margin-top: 20px;
+            color: #feca57;
+        }
+        .already-voted {
+            padding: 40px 20px;
+        }
+        .already-voted h1 {
+            font-size: 2em;
+
+margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="pageAlreadyVoted" class="page">
+        <div class="already-voted">
+            <h1>⚠️ Ai votat deja!</h1>
+            <p>Poti vota o singura data de pe un singur dispozitiv.</p>
+        </div>
+    </div>
+
+    <div id="votingContent" style="display:none;">
+        
+        <div id="pageStart" class="page active">
+            <h1>✨ Foto-concurs ✨</h1>
+            <p>
+                Miau miau miau!<br>
+                Acum va trebui sa alegi cea mai frumoasa fotografie din mai multe perechi.<br>
+                Voteza din toata inima,la final va fi un singur castigator!Cistigatoarea va primi un prezent.
+            </p>
+            <button class="btn accept" id="btnStart">✅ Accept!</button>
+        </div>
+
+        <div id="pageVoting" class="page">
+            <h1>Alege cea mai frumoasa fotografie</h1>
+            <p>Apasa pe acea, care iti place mai tare. Au ramas perechi: <span id="roundsLeft">0</span></p>
+            <div class="photos-grid" id="votingPair"></div>
+        </div>
+
+        <div id="pageFinal" class="page">
+            <h1>🏆 Castigatorul este stabilit! 🏆</h1>
+            <div class="winner-display">
+                <img id="winnerImg" src="" alt="Poza cistigatorului">
+            </div>
+            <p class="final-text" id="winnerName"></p>
+            <button class="btn accept" id="btnSendWinner">📨 Trimite!</button>
+        </div>
+
+        <div id="pageDone" class="page">
+            <h1>Multumim pemtru vot! 🎉</h1>
+            <p>Alegerea ta a fost luata in considerare. Rezultatele sunt deja la organizator. Cistigatoarea va primi un prezent.</p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    
+    if (localStorage.getItem('voted') === 'yes') {
+        document.getElementById('pageAlreadyVoted').classList.add('active');
+    } else {
+        document.getElementById('votingContent').style.display = 'block';
+    }
+
+    const TELEGRAM_BOT_TOKEN = '8584852705:AAGUPSSimbDqbHs62PztMm8yDzoU--z4QgE';
+    const TELEGRAM_CHAT_ID = '5141390740';
+
+    const ALL_PHOTOS = [
+        { id: 1, url: 'IMG_0601.JPG', name: '' },
+        { id: 2, url: 'IMG_0598.JPG', name: '' },
+        { id: 3, url: 'IMG_0597.JPG', name: '' },
+        { id: 4, url: 'IMG_0596.JPG', name: '' },
+        { id: 5, url: 'IMG_0595.JPG', name: '' },
+        { id: 6, url: 'IMG_0594.JPG', name: '' },
+        { id: 7, url: 'IMG_0593.JPG', name: '' },
+        { id: 8, url: 'IMG_0592.JPG', name: '' },
+        { id: 9, url: 'IMG_0591.JPG', name: '' },
+        { id: 10, url: 'IMG_0590.JPG', name: '' },
+        { id: 11, url: 'IMG_0572.JPG', name: '' },
+        { id: 12, url: 'IMG_0564.JPG', name: '' },
+        { id: 13, url: 'IMG_0565.JPG', name: '' },
+        { id: 14, url: 'IMG_0566.JPG', name: '' },
+        { id: 15, url: 'IMG_0567.JPG', name: '' },
+        { id: 16, url: 'IMG_0568.JPG', name: '' },
+        { id: 17, url: 'IMG_0569.JPG', name: '' },
+        { id: 18, url: 'IMG_0571.JPG', name: '' },
+        { id: 19, url: 'IMG_0573.JPG', name: '' },
+        { id: 20, url: 'IMG_0574.JPG', name: '' },
+        { id: 21, url: 'IMG_0575.JPG', name: '' },
+        { id: 22, url: 'IMG_0576.JPG', name: '' },
+        { id: 23, url: 'IMG_0577.JPG', name: '' },
+        { id: 24, url: 'IMG_0578.JPG', name: '' },
+        { id: 25, url: 'IMG_0579.JPG', name: '' },
+        { id: 26, url: 'IMG_0580.JPG', name: '' },
+        { id: 27, url: 'IMG_0581.JPG', name: '' },
+        { id: 28, url: 'IMG_0582.JPG', name: '' },
+        { id: 29, url: 'IMG_0583.JPG', name: '' },
+        { id: 30, url: 'IMG_0584.JPG', name: '' },
+        { id: 31, url: 'IMG_0585.JPG', name: '' },
+        { id: 32, url: 'IMG_0586.JPG', name: '' },
+        { id: 33, url: 'IMG_0587.JPG', name: '' },
+        { id: 34, url: 'IMG_0589.JPG', name: '' }
+    ];
+
+    let currentRound = [];
+    let winners = [];
+    let pairPhotos = [];
+    let finalWinner = null;
+
+    const pageStart = document.getElementById('pageStart');
+    const pageVoting = document.getElementById('pageVoting');
+    const pageFinal = document.getElementById('pageFinal');
+    const pageDone = document.getElementById('pageDone');
+    const votingPairDiv = document.getElementById('votingPair');
+    const roundsLeftSpan = document.getElementById('roundsLeft');
+    const winnerImg = document.getElementById('winnerImg');
+    const winnerName = document.getElementById('winnerName');
+
+    function showPage(page) {
+        pageStart.classList.remove('active');
+        pageVoting.classList.remove('active');
+        pageFinal.classList.remove('active');
+        pageDone.classList.remove('active');
+        page.classList.add('active');
+    }
+
+    function shuffle(array) {
+        var arr = array.slice();
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+
+var temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+        }
+        return arr;
+    }
+
+    function startVoting() {
+        currentRound = shuffle(ALL_PHOTOS);
+        winners = [];
+        nextPair();
+        showPage(pageVoting);
+    }
+
+    function nextPair() {
+        if (currentRound.length === 0 && winners.length === 1) {
+            finalWinner = winners[0];
+            showFinal();
+            return;
+        }
+
+        if (currentRound.length < 2) {
+            if (currentRound.length === 1) {
+                winners.push(currentRound[0]);
+            }
+            if (winners.length === 1) {
+                finalWinner = winners[0];
+                showFinal();
+                return;
+            }
+            currentRound = shuffle(winners);
+            winners = [];
+        }
+
+        var photo1 = currentRound.shift();
+        var photo2 = currentRound.shift();
+        pairPhotos = [photo1, photo2];
+
+        renderPair();
+        var left = Math.floor(currentRound.length / 2);
+        roundsLeftSpan.textContent = left;
+    }
+
+    function renderPair() {
+        if (pairPhotos.length < 2) return;
+        
+        var html = '';
+        html += '<div class="photo-card" onclick="selectPhoto(0)">';
+        html += '<img src="' + pairPhotos[0].url + '" alt="">';
+        html += '</div>';
+        
+        html += '<div class="photo-card" onclick="selectPhoto(1)">';
+        html += '<img src="' + pairPhotos[1].url + '" alt="">';
+        html += '</div>';
+        
+        votingPairDiv.innerHTML = html;
+    }
+
+    window.selectPhoto = function(index) {
+        var chosen = pairPhotos[index];
+        winners.push(chosen);
+        nextPair();
+    };
+
+    function showFinal() {
+        if (!finalWinner) return;
+        winnerImg.src = finalWinner.url;
+        winnerName.textContent = 'Cistigatorul: Poza ' + finalWinner.id;
+        showPage(pageFinal);
+    }
+
+    async function sendToTelegram(photo) {
+        var message = '🎯 Новый финальный голос!\n\n';
+        message += '🏆 Победитель: Фото ' + photo.id + '\n';
+        message += '🕒 Время: ' + new Date().toLocaleString('ru-RU') + '\n';
+        message += '📎 Файл: ' + photo.url;
+
+        var url = 'https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage';
+
+        try {
+            var response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: TELEGRAM_CHAT_ID,
+                    text: message
+                })
+            });
+            var data = await response.json();
+            if (data.ok) {
+                console.log('Trimis cu succes!');
+            }
+        } catch (error) {
+            console.log('Eroare de trimitere: ', error);
+        }
+    }
+
+    document.getElementById('btnStart').addEventListener('click', startVoting);
+
+    document.getElementById('btnSendWinner').addEventListener('click', async function() {
+        if (finalWinner) {
+            // Отправляем результат в Telegram
+            await sendToTelegram(finalWinner);
+            
+            localStorage.setItem('voted', 'yes');
+            
+            // Показываем финальную страницу
+            showPage(pageDone);
+        }
+    });
+</script>
+
+</body>
+</html>
